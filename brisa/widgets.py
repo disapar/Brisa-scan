@@ -4,6 +4,7 @@
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
+    QMessageBox,
     QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
     QListWidget, QProgressBar, QPushButton, QVBoxLayout, QWidget,
 )
@@ -199,3 +200,36 @@ class PreviewDialog(QDialog):
         close = QPushButton("Cerrar", objectName="Secondary")
         close.clicked.connect(self.accept)
         lay.addWidget(close, 0, Qt.AlignRight)
+
+
+# ------------------------------------------------------------------ cuadros de diálogo en español
+def _box(parent, icon, title: str, text: str) -> QMessageBox:
+    box = QMessageBox(parent)
+    box.setIcon(icon)
+    box.setWindowTitle(title)
+    box.setText(text)
+    return box
+
+
+def ask(parent, title: str, text: str, yes: str = "Sí", no: str = "No", default_yes: bool = True):
+    """Pregunta con botones en español. Devuelve QMessageBox.Yes o QMessageBox.No."""
+    box = _box(parent, QMessageBox.Question, title, text)
+    y = box.addButton(yes, QMessageBox.YesRole)
+    n = box.addButton(no, QMessageBox.NoRole)
+    box.setDefaultButton(y if default_yes else n)
+    box.setEscapeButton(n)
+    box.exec()
+    return QMessageBox.Yes if box.clickedButton() is y else QMessageBox.No
+
+
+def info(parent, title: str, text: str):
+    box = _box(parent, QMessageBox.Information, title, text)
+    box.addButton("Aceptar", QMessageBox.AcceptRole)
+    box.exec()
+
+
+def warn(parent, title: str, text: str):
+    box = _box(parent, QMessageBox.Warning, title, text)
+    box.addButton("Aceptar", QMessageBox.AcceptRole)
+    box.exec()
+

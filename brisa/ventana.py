@@ -20,7 +20,7 @@ from .limpieza import (CleanThread, RestorePointThread, ScanThread, build_catego
 from .discos import DrivesPage
 from .programas import ProgramsPage
 from . import __version__
-from .widgets import CategoryRow, Gauge, PreviewDialog, card, label
+from .widgets import CategoryRow, Gauge, PreviewDialog, ask, card, info, label
 
 
 # ------------------------------------------------------------------ ventana principal
@@ -290,7 +290,7 @@ class MainWindow(QMainWindow):
                "Los temporales y cachés se borran de forma permanente."
                + ("\nLas descargas viejas van a la Papelera." if any(c.method == "trash" for c, _ in jobs) else "")
                + "\n\n¿Continuar?")
-        if QMessageBox.question(self, "Confirmar limpieza", msg) != QMessageBox.Yes:
+        if ask(self, "Confirmar limpieza", msg, yes="Limpiar", no="Cancelar") != QMessageBox.Yes:
             return
         self.jobs = jobs
         self.state = "cleaning"
@@ -309,11 +309,12 @@ class MainWindow(QMainWindow):
 
     def _restore_done(self, ok, detail):
         if not ok:
-            ask = QMessageBox.question(
+            answer = ask(
                 self, "Punto de restauración",
                 "No se pudo crear el punto de restauración (puede que la Protección del sistema esté "
-                f"desactivada).\n\n{detail[:400]}\n\n¿Limpiar igual?")
-            if ask != QMessageBox.Yes:
+                f"desactivada).\n\n{detail[:400]}\n\n¿Limpiar igual?",
+                yes="Limpiar igual", no="Cancelar")
+            if answer != QMessageBox.Yes:
                 self.state = "ready"
                 for row in self.rows.values():
                     row.setEnabled(True)
@@ -408,7 +409,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         if self.state == "cleaning":
-            QMessageBox.information(self, "Brisa", "Esperá a que termine la limpieza.")
+            info(self, "Brisa", "Esperá a que termine la limpieza.")
             e.ignore()
             return
         for t in list(self.threads):

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from .base import IS_WIN, APPDATA, LOCAL, PROGRAMDATA, WINDIR, fmt_bytes, send2trash
 from .limpieza import walk_files
-from .widgets import label
+from .widgets import ask, info, label, warn
 
 
 @dataclass
@@ -342,8 +342,9 @@ class ProgramsPage(QWidget):
         p = self.current()
         if not p or self.thread:
             return
-        if QMessageBox.question(self, "Desinstalar",
-                                f"¿Desinstalar {p.name}?\n\nSe va a abrir el desinstalador del propio programa.") \
+        if ask(self, "Desinstalar",
+                                f"¿Desinstalar {p.name}?\n\nSe va a abrir el desinstalador del propio programa.",
+                   yes="Desinstalar", no="Cancelar") \
                 != QMessageBox.Yes:
             return
         self.last_uninstalled = p
@@ -358,7 +359,7 @@ class ProgramsPage(QWidget):
         p = self.last_uninstalled
         self.reload()
         if not ok:
-            QMessageBox.warning(self, "Desinstalar", f"No se pudo abrir el desinstalador:\n\n{error}")
+            warn(self, "Desinstalar", f"No se pudo abrir el desinstalador:\n\n{error}")
             return
         still = any(x.name == p.name and x.version == p.version for x in self.programs)
         if still:
@@ -373,16 +374,16 @@ class ProgramsPage(QWidget):
         if not p:
             return
         if any(x.name == p.name and x.version == p.version for x in self.programs):
-            QMessageBox.information(self, "Buscar restos",
+            info(self, "Buscar restos",
                                     f"{p.name} todavía está instalado. Desinstalalo primero; si no, "
                                     "sus carpetas no son restos sino el programa en sí.")
             return
         items = find_leftovers(p)
         if not items:
-            QMessageBox.information(self, "Buscar restos", f"No quedaron carpetas de {p.name}.")
+            info(self, "Buscar restos", f"No quedaron carpetas de {p.name}.")
             return
         if send2trash is None:
-            QMessageBox.warning(self, "Buscar restos", "Falta instalar send2trash.")
+            warn(self, "Buscar restos", "Falta instalar send2trash.")
             return
         dlg = LeftoversDialog(self, p, items)
         if dlg.exec() != QDialog.Accepted:
@@ -396,4 +397,4 @@ class ProgramsPage(QWidget):
         msg = "Las carpetas se enviaron a la Papelera."
         if failed:
             msg += "\n\nNo se pudieron mover (¿en uso o sin permisos?):\n" + "\n".join(failed)
-        QMessageBox.information(self, "Buscar restos", msg)
+        info(self, "Buscar restos", msg)

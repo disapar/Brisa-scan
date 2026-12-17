@@ -58,8 +58,8 @@ El workflow `.github/workflows/compilar.yml` corre en Windows y:
 5. Si subís una etiqueta que empieza con `v`, crea una **Release** con el `.exe` adjunto:
 
 ```
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
 ## Estructura

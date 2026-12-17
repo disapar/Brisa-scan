@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from .base import IS_WIN, NO_WINDOW, fmt_bytes, send2trash
-from .widgets import card, label
+from .widgets import ask, card, label, warn
 
 
 @dataclass
@@ -400,16 +400,17 @@ class DrivesPage(QWidget):
             return
         windir = os.path.normcase(os.environ.get("WINDIR", r"C:\Windows"))
         if os.path.normcase(path).startswith(windir):
-            QMessageBox.warning(self, "Discos", "Por seguridad Brisa no toca archivos dentro de la carpeta Windows.")
+            warn(self, "Discos", "Por seguridad Brisa no toca archivos dentro de la carpeta Windows.")
             return
         kind = "la carpeta" if os.path.isdir(path) else "el archivo"
-        if QMessageBox.question(self, "Enviar a la Papelera",
-                                f"¿Enviar {kind} a la Papelera?\n\n{path}") != QMessageBox.Yes:
+        if ask(self, "Enviar a la Papelera",
+                                f"¿Enviar {kind} a la Papelera?\n\n{path}", yes="Enviar a la Papelera", no="Cancelar",
+               default_yes=False) != QMessageBox.Yes:
             return
         try:
             send2trash(path)
         except Exception as ex:
-            QMessageBox.warning(self, "Enviar a la Papelera", f"No se pudo mover:\n\n{ex}")
+            warn(self, "Enviar a la Papelera", f"No se pudo mover:\n\n{ex}")
             return
         item = self.selected_item
         parent = item.parent()

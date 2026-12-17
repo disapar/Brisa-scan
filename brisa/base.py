@@ -95,6 +95,15 @@ def build_qss(check_svg_path: str) -> str:
     return f"""
     QWidget {{ color: {TEXT}; font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", sans-serif; font-size: 10pt; }}
     QMainWindow, #Root, QDialog, QMessageBox {{ background: {BG}; }}
+    QMessageBox QLabel {{ color: {TEXT}; }}
+    QMessageBox QPushButton, QDialogButtonBox QPushButton {{
+        background: #1A1E26; color: {TEXT}; border: 1px solid #343A46; border-radius: 8px;
+        padding: 8px 18px; min-width: 90px; font-weight: 600; }}
+    QMessageBox QPushButton:hover, QDialogButtonBox QPushButton:hover {{ background: #252A34; }}
+    QMessageBox QPushButton:default, QDialogButtonBox QPushButton:default {{
+        background: {ACCENT}; color: #0B1F17; border: 1px solid {ACCENT}; }}
+    QMessageBox QPushButton:default:hover {{ background: #4ADEA8; }}
+    QMessageBox QPushButton:focus {{ outline: none; }}
     #Sidebar {{ background: {SIDEBAR}; border-right: 1px solid {BORDER}; }}
     QPushButton#Nav {{ text-align: left; padding: 10px 12px; border: none; border-radius: 8px;
                       color: {MUTED}; background: transparent; }}
