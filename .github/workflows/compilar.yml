@@ -1,0 +1,66 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # necesario para publicar la release cuando se sube una etiqueta v*
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Revisar el código
+        run: ruff check --select F,E9 .
+
+      - name: Prueba de arranque (código fuente)
+        timeout-minutes: 3
+        run: python main.py --smoke-test
+
+      - name: Compilar Brisa.exe
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name Brisa
+          --icon assets/brisa.ico
+          --add-data "assets;assets"
+          main.py
+
+      - name: Prueba de arranque (.exe)
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\Brisa.exe -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Brisa.exe terminó con código $($p.ExitCode)" }
+
+      - name: Guardar el .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brisa-windows
+          path: dist/Brisa.exe
+          if-no-files-found: error
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Brisa.exe
+          generate_release_notes: true
